@@ -46,6 +46,21 @@ def test_parse_full_log() -> None:
     assert r.likelihood_final == -3.25
 
 
+def test_parse_colorlog_output() -> None:
+    # The paper configs log through hydra's colorlog, so the captured
+    # stdout carries ANSI codes around every field and at the end of the line.
+    def colour(line: str) -> str:
+        stamp, msg = line[:19], line[29:]
+        return (f"[\x1b[36m{stamp}\x1b[0m][\x1b[34m__main__\x1b[0m]"
+                f"[\x1b[32mINFO\x1b[0m] - {msg}\x1b[0m")
+    coloured = "\n".join(colour(l) for l in SAMPLE_LOG.strip().splitlines())
+    r = parse(coloured)
+    assert r.rewards == [0.97, 0.0, 0.85]
+    assert r.steps_per_episode == [1, 0, 5]
+    assert r.llm_calls == 42
+    assert r.likelihood_final == -3.25
+
+
 def test_parse_partial_crash() -> None:
     partial = "\n".join(SAMPLE_LOG.splitlines()[:5])  # truncated before any reward
     r = parse(partial)
@@ -62,6 +77,7 @@ def test_parse_empty() -> None:
 
 if __name__ == "__main__":
     test_parse_full_log()
+    test_parse_colorlog_output()
     test_parse_partial_crash()
     test_parse_empty()
     print("OK — all log_parser tests passed")
