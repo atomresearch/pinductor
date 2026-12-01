@@ -34,11 +34,17 @@ PRICING: Dict[str, Price] = {
     "deepseek/deepseek-v3.2":      Price(input=0.15, output=0.60),
     "codestral-latest":            Price(input=0.30, output=0.90),
     "anthropic/claude-sonnet-4-6": Price(input=3.00, output=15.00),
-    "anthropic/claude-opus-4-7":   Price(input=15.00, output=75.00),
+    # Opus 4.7 is billed at $5/M input and $25/M output, the rate the E4
+    # budget in experiments.py was computed from; $15/$75 is the older
+    # Opus 4 / 4.1 rate.
+    "anthropic/claude-opus-4-7":   Price(input=5.00, output=25.00),
     # The LLM ablation requests this id, with a dot rather than a dash. Both
     # spellings are listed because the lookup is exact and the run is what
     # decides which one reaches the provider.
-    "anthropic/claude-opus-4.7":   Price(input=15.00, output=75.00),
+    "anthropic/claude-opus-4.7":   Price(input=5.00, output=25.00),
+    # The small tier of the LLM ablation (E4_LLMS); without an entry its
+    # whole arm was counted as costing 0.0.
+    "qwen/qwen3-14b":              Price(input=0.12, output=0.24),
     "openai/gpt-5":                Price(input=1.25, output=10.00),
 }
 
