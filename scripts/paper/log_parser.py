@@ -39,6 +39,11 @@ _RE_LIKELIHOOD = re.compile(
     rf"(?:\[LIKELIHOOD\]\s+clamped=|Likelihood:\s*){_FLOAT}"
 )
 _RE_STEPS = re.compile(r"\bStep\s+(\d+)")
+# Every paper config logs through hydra/job_logging=colorlog, which wraps
+# each line in ANSI colour codes even when stdout is a file. The trailing
+# reset code (ESC[0m) would otherwise defeat the ``$`` anchor of
+# _RE_EPISODE_START, leaving steps_per_episode empty.
+_RE_ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 @dataclass
@@ -69,7 +74,7 @@ def parse(log_text: str) -> ParsedRun:
     current_episode: Optional[int] = None
     current_max_step = 0
 
-    for line in log_text.splitlines():
+    for line in _RE_ANSI.sub("", log_text).splitlines():
         m = _RE_EPISODE_START.search(line)
         if m:
             # The step count of an episode is only known once the next
